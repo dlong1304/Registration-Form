@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upcoming Online Events</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --card: #1e1e2e;
+      --accent: #6c63ff;
+      --text: #e8e8f0;
+      --muted: #888899;
+      --border: rgba(108,99,255,0.2);
+      --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(108,99,255,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      background: linear-gradient(135deg, #fff 30%, #6c63ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { color: var(--muted); margin-top: 10px; font-size: 1rem; }
+    .header-icon { font-size: 2.4rem; display: block; margin-bottom: 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 0.5s ease both;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(108,99,255,0.2);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(1){ animation-delay:0.05s }
+    .card:nth-child(2){ animation-delay:0.10s }
+    .card:nth-child(3){ animation-delay:0.15s }
+    .card:nth-child(4){ animation-delay:0.20s }
+    .card:nth-child(5){ animation-delay:0.25s }
+    .card:nth-child(6){ animation-delay:0.30s }
+    .card:nth-child(7){ animation-delay:0.35s }
+    .card:nth-child(8){ animation-delay:0.40s }
+    .card:nth-child(9){ animation-delay:0.45s }
+    .card-img-placeholder {
+      width: 100%; height: 170px;
+      display: flex; align-items: center;
+      justify-content: center; font-size: 3.5rem;
+    }
+    .card-body {
+      padding: 20px 20px 24px;
+      flex: 1; display: flex; flex-direction: column;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; margin-bottom: 12px; color: #fff;
+    }
+    .card-meta {
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 0.82rem; color: var(--muted);
+      margin-bottom: 20px; flex: 1;
+    }
+    .card-meta span { display: flex; align-items: center; gap: 6px; }
+    .btn-checkin {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, #6c63ff, #9b8fff);
+      border: none; border-radius: 10px; color: #fff;
+      font-family: 'DM Sans', sans-serif; font-weight: 600;
+      font-size: 0.9rem; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-checkin:hover { opacity: 0.88; transform: scale(1.02); }
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    @keyframes popIn {
+      from { opacity:0; transform: scale(0.85); }
+      to   { opacity:1; transform: scale(1); }
+    }
+    .modal {
+      background: #fff; color: #111; border-radius: 20px;
+      padding: 36px 32px; width: min(92vw, 400px);
+      text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; margin-bottom: 4px;
+    }
+    .modal-sub { font-size: 0.82rem; color: #555; font-weight: 600; margin-bottom: 2px; }
+    .modal-time { font-size: 0.78rem; color: #888; margin-bottom: 20px; }
+    #qr-container { display: flex; justify-content: center; margin-bottom: 16px; }
+    .modal-hint {
+      font-size: 0.78rem; color: #888;
+      margin-bottom: 20px; line-height: 1.5;
+    }
+    .btn-close {
+      width: 100%; padding: 13px; background: #e2e2e8;
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; color: #333;
+    }
+    .btn-close:hover { background: #d0d0d8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🎉</span>
+  <h1>Upcoming Online Events</h1>
+  <p>Register and check in to our curated virtual sessions</p>
+</header>
+
+<div class="grid" id="eventGrid"></div>
+
+<div class="overlay" id="qrOverlay">
+  <div class="modal">
+    <h2>Event Check-In</h2>
+    <p class="modal-sub" id="qr-event-name"></p>
+    <p class="modal-time" id="qr-event-time"></p>
+    <div id="qr-container"></div>
+    <p class="modal-hint">Scan QR code to open the registration form on your phone</p>
+    <button class="btn-close" onclick="closeQR()">Close</button>
+  </div>
+</div>
+
+<script>
+  // ========================================
+  // THAY LINK NÀY BẰNG LINK GOOGLE FORM CỦA BẠN
+  var GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfVqI9qkB4W2DqBfKY7E0e5GDFwt9sXdd56FU6kZyGA0lM_CA/viewform";
+  // ========================================
+
+  var events = [
+    { name:"Tech Innovation Summit",           date:"Dec 10, 2025", time:"10:00 AM - 12:00 PM", venue:"Online (Zoom)",        emoji:"🏙", color:"#1a1a3e" },
+    { name:"Digital Marketing Workshop",       date:"Dec 11, 2025", time:"2:00 PM - 4:00 PM",   venue:"Online (Zoom)",        emoji:"📈", color:"#1a2e3e" },
+    { name:"Leadership and Team Building",     date:"Dec 12, 2025", time:"9:00 AM - 11:00 AM",  venue:"Online (Google Meet)", emoji:"🏔", color:"#2e1a1a" },
+    { name:"AI and Machine Learning Bootcamp", date:"Dec 14, 2025", time:"1:00 PM - 3:00 PM",   venue:"Online (Zoom)",        emoji:"🤖", color:"#1a2a1a" },
+    { name:"Entrepreneurship Talk",            date:"Dec 15, 2025", time:"5:00 PM - 6:30 PM",   venue:"Online (Zoom)",        emoji:"🌅", color:"#2a1e00" },
+    { name:"UI/UX Design Conference",          date:"Dec 16, 2025", time:"7:00 PM - 9:00 PM",   venue:"Online (Google Meet)", emoji:"🎨", color:"#2e1a2e" },
+    { name:"Data Science and Analytics",       date:"Dec 17, 2025", time:"10:00 AM - 12:00 PM", venue:"Online (Zoom)",        emoji:"📊", color:"#001a2e" },
+    { name:"Cybersecurity Workshop",           date:"Dec 18, 2025", time:"3:00 PM - 5:00 PM",   venue:"Online (Teams)",       emoji:"🔒", color:"#1a1a1a" },
+    { name:"Cloud Computing Summit",           date:"Dec 19, 2025", time:"9:00 AM - 11:30 AM",  venue:"Online (Google Meet)", emoji:"☁", color:"#1a2030" }
+  ];
+
+  var grid = document.getElementById('eventGrid');
+
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="card-img-placeholder" style="background:' + ev.color + ';">' + ev.emoji + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-title">' + ev.name + '</div>' +
+        '<div class="card-meta">' +
+          '<span>📅 <strong>Date:</strong> ' + ev.date + '</span>' +
+          '<span>🕐 <strong>Time:</strong> ' + ev.time + '</span>' +
+          '<span>📍 <strong>Venue:</strong> ' + ev.venue + '</span>' +
+        '</div>' +
+        '<button class="btn-checkin" onclick="openQR(' + i + ')">Check In</button>' +
+      '</div>';
+    grid.appendChild(card);
+  }
+
+  var currentEvent = null;
+
+  function openQR(idx) {
+    currentEvent = events[idx];
+    document.getElementById('qr-event-name').textContent = currentEvent.name;
+    document.getElementById('qr-event-time').textContent = currentEvent.date + ' - ' + currentEvent.time;
+
+    var container = document.getElementById('qr-container');
+    container.innerHTML = '';
+
+    new QRCode(container, {
+      text: GOOGLE_FORM_URL,
+      width: 200,
+      height: 200,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    document.getElementById('qrOverlay').classList.add('show');
+  }
+
+  function closeQR() {
+    document.getElementById('qrOverlay').classList.remove('show');
+  }
+
+  document.getElementById('qrOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('show');
+    }
+  });
+</script>
+
+</body>
+</html>
